@@ -1,5 +1,3 @@
-// src/pages/Accounts.jsx
-
 import React, { useState } from "react";
 import { apiClient } from "@/api/supabaseClient.js";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -7,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectItem } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Plus, Trash2, Edit } from "lucide-react";
 import AccountCard from "@/components/dashboard/AccountCard";
@@ -96,7 +94,6 @@ export default function Accounts() {
             <h1 className="text-4xl font-bold text-slate-900 mb-2">Accounts</h1>
             <p className="text-slate-600">Manage all your financial accounts</p>
           </div>
-          {/* CORRECTED BUTTON IMPLEMENTATION */}
           <Button
             className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700"
             onClick={() => {
@@ -109,7 +106,6 @@ export default function Accounts() {
           </Button>
         </div>
 
-        {/* DIALOG IS NOW ONLY FOR DISPLAYING THE MODAL */}
         <Dialog open={isDialogOpen} onOpenChange={(open) => {
           setIsDialogOpen(open);
           if (!open) resetForm();
@@ -119,6 +115,17 @@ export default function Accounts() {
               <DialogTitle>{editingAccount ? 'Edit Account' : 'Add New Account'}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4 pt-4">
+              {/* === RE-ADDED FORM FIELDS START HERE === */}
+              <div>
+                <Label htmlFor="name">Account Name</Label>
+                <Input
+                  id="name"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="e.g., Chase Checking"
+                  required
+                />
+              </div>
               <div>
                 <Label htmlFor="type">Account Type</Label>
                 <Select
@@ -133,11 +140,40 @@ export default function Accounts() {
                   <SelectItem value="investment">Investment</SelectItem>
                 </Select>
               </div>
+              <div>
+                <Label htmlFor="balance">Current Balance</Label>
+                <Input
+                  id="balance"
+                  type="number"
+                  step="0.01"
+                  value={formData.balance}
+                  onChange={(e) => setFormData({ ...formData, balance: e.target.value })}
+                  placeholder="0.00"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="institution">Bank/Institution (Optional)</Label>
+                <Input
+                  id="institution"
+                  value={formData.institution}
+                  onChange={(e) => setFormData({ ...formData, institution: e.target.value })}
+                  placeholder="e.g., Chase Bank"
+                />
+              </div>
+              {/* === RE-ADDED FORM FIELDS END HERE === */}
+              <div className="flex gap-3 pt-4">
+                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)} className="flex-1">
+                  Cancel
+                </Button>
+                <Button type="submit" className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600">
+                  {editingAccount ? 'Update Account' : 'Add Account'}
+                </Button>
+              </div>
             </form>
           </DialogContent>
         </Dialog>
 
-        {/* The rest of the component remains the same */}
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">{[1, 2, 3].map((i) => <div key={i} className="h-48 bg-slate-200 animate-pulse rounded-xl" />)}</div>
         ) : accounts.length === 0 ? (
