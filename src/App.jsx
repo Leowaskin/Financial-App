@@ -5,6 +5,7 @@ import { Auth } from '@supabase/auth-ui-react';
 import { ThemeSupa } from '@supabase/auth-ui-shared';
 import { supabase } from '@/api/supabaseClient.js';
 import Layout from '@/Layout.jsx';
+import Dashboard from '@/pages/Dashboard.jsx'; // Add this line
 // ... import all your page components
 
 // Your main app with all its routes
