@@ -1,3 +1,5 @@
+<img width="1512" height="949" alt="image" src="https://github.com/user-attachments/assets/8bb56d6f-77f9-4645-bd0d-31d30fa6697c" />
+
 FinanceFlow - Project Documentation
 1. Project Overview
 FinanceFlow is a modern, single-page web application designed to help users manage their personal finances with ease. It provides a clean, intuitive dashboard to track accounts, transactions, budgets, goals, and bills, all powered by a real-time backend.
