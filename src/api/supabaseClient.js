@@ -1,24 +1,25 @@
-// src/api/supabaseClient.js
+import { createPagesBrowserClient } from '@supabase/auth-helpers-nextjs';
 
-import { createClient } from '@supabase/supabase-js';
+// This creates a "singleton" client that can be used anywhere
+export const supabase = createPagesBrowserClient({
+    supabaseUrl: import.meta.env.VITE_SUPABASE_URL,
+    supabaseKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+});
 
-// Read the variables from the hosting environment
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-// Error handling in case the variables are missing
-if (!supabaseUrl || !supabaseKey) {
-  throw new Error("Supabase URL and Key are required. Make sure to set them in your environment variables.");
-}
-
-const supabase = createClient(supabaseUrl, supabaseKey);
-
-// The rest of the file remains the same...
+// The rest of your API functions will use this client
 const buildEntityApi = (tableName) => ({
-  list: async () => { /* ... */ },
-  create: async (recordData) => { /* ... */ },
-  update: async (id, updateData) => { /* ... */ },
-  remove: async (id) => { /* ... */ },
+    list: async () => { /* ... */ },
+    create: async (recordData) => { 
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) throw new Error("User not authenticated");
+
+        const fullData = { ...recordData, user_id: user.id };
+        const { data, error } = await supabase.from(tableName).insert([fullData]).select();
+        if (error) console.error(`Error creating ${tableName}:`, error);
+        return data;
+     },
+    update: async (id, updateData) => { /* ... */ },
+    remove: async (id) => { /* ... */ },
 });
 
 export const apiClient = {
