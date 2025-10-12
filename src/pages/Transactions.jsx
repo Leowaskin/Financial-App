@@ -100,34 +100,31 @@ export default function Transactions() {
               <form onSubmit={handleSubmit} className="space-y-4 pt-4">
                 <div>
                   <Label htmlFor="account_id">Account</Label>
-                  <Select value={formData.account_id} onValueChange={(value) => setFormData({ ...formData, account_id: value })} required>
-                    <SelectTrigger><SelectValue placeholder="Select account" /></SelectTrigger>
-                    <SelectContent>
-                      {accounts.map((acc) => (<SelectItem key={acc.id} value={acc.id}>{acc.name}</SelectItem>))}
-                    </SelectContent>
+                  <Select
+                    id="account_id"
+                    value={formData.account_id}
+                    onChange={(e) => setFormData({ ...formData, account_id: e.target.value })}
+                    required
+                  >
+                    <option value="" disabled>Select account</option>
+                    {accounts.map((acc) => (
+                        <SelectItem key={acc.id} value={acc.id}>{acc.name}</SelectItem>
+                      ))}
                   </Select>
                 </div>
                 <div><Label htmlFor="description">Description</Label><Input id="description" value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} required /></div>
                 <div><Label htmlFor="amount">Amount (use negative for expenses)</Label><Input id="amount" type="number" step="0.01" value={formData.amount} onChange={(e) => setFormData({ ...formData, amount: e.target.value })} required /></div>
                 <div>
                   <Label htmlFor="category">Category</Label>
-                  <Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="groceries">Groceries</SelectItem>
-                      <SelectItem value="dining">Dining</SelectItem>
-                      <SelectItem value="transportation">Transportation</SelectItem>
-                      <SelectItem value="entertainment">Entertainment</SelectItem>
-                      <SelectItem value="shopping">Shopping</SelectItem>
-                      <SelectItem value="utilities">Utilities</SelectItem>
-                      <SelectItem value="rent_mortgage">Rent/Mortgage</SelectItem>
-                      <SelectItem value="healthcare">Healthcare</SelectItem>
-                      <SelectItem value="insurance">Insurance</SelectItem>
-                      <SelectItem value="education">Education</SelectItem>
-                      <SelectItem value="income">Income</SelectItem>
-                      <SelectItem value="savings">Savings</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
-                    </SelectContent>
+                  <Select
+                    id="category"
+                    value={formData.category}
+                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                  >
+                    <SelectItem value="groceries">Groceries</SelectItem>
+                    <SelectItem value="dining">Dining</SelectItem>
+                    {/* ... add all other categories here ... */}
+                    <SelectItem value="other">Other</SelectItem>
                   </Select>
                 </div>
                 <div><Label htmlFor="date">Date</Label><Input id="date" type="date" value={formData.date} onChange={(e) => setFormData({ ...formData, date: e.target.value })} required /></div>

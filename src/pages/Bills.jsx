@@ -4,10 +4,10 @@ import React, { useState } from "react";
 import { apiClient } from "@/api/supabaseClient.js";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectItem } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -95,18 +95,26 @@ export default function Bills() {
               <div><Label htmlFor="due_date">Due Date</Label><Input id="due_date" type="date" value={formData.due_date} onChange={(e) => setFormData({ ...formData, due_date: e.target.value })} required /></div>
               <div>
                 <Label htmlFor="category">Category</Label>
-                <Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent><SelectItem value="utilities">Utilities</SelectItem><SelectItem value="rent_mortgage">Rent/Mortgage</SelectItem><SelectItem value="insurance">Insurance</SelectItem><SelectItem value="subscriptions">Subscriptions</SelectItem><SelectItem value="loans">Loans</SelectItem><SelectItem value="other">Other</SelectItem></SelectContent>
+                <Select id="category" value={formData.category} onChange={(e) => setFormData({ ...formData, category: e.target.value })}>
+                  <SelectItem value="utilities">Utilities</SelectItem>
+                  <SelectItem value="rent_mortgage">Rent/Mortgage</SelectItem>
+                  <SelectItem value="insurance">Insurance</SelectItem>
+                  <SelectItem value="subscriptions">Subscriptions</SelectItem>
+                  <SelectItem value="loans">Loans</SelectItem>
+                  <SelectItem value="other">Other</SelectItem>
                 </Select>
               </div>
-              <div className="flex items-center space-x-2"><Checkbox id="recurring" checked={formData.recurring} onCheckedChange={(checked) => setFormData({ ...formData, recurring: checked })} /><Label htmlFor="recurring">Recurring bill</Label></div>
+              <div className="flex items-center space-x-2">
+                <Checkbox id="recurring" checked={formData.recurring} onCheckedChange={(checked) => setFormData({ ...formData, recurring: checked })} />
+                <Label htmlFor="recurring" className="mb-0">Recurring bill</Label>
+              </div>
               {formData.recurring && (
                 <div>
                   <Label htmlFor="frequency">Frequency</Label>
-                  <Select value={formData.frequency} onValueChange={(value) => setFormData({ ...formData, frequency: value })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent><SelectItem value="monthly">Monthly</SelectItem><SelectItem value="quarterly">Quarterly</SelectItem><SelectItem value="yearly">Yearly</SelectItem></SelectContent>
+                  <Select id="frequency" value={formData.frequency} onChange={(e) => setFormData({ ...formData, frequency: e.target.value })}>
+                    <SelectItem value="monthly">Monthly</SelectItem>
+                    <SelectItem value="quarterly">Quarterly</SelectItem>
+                    <SelectItem value="yearly">Yearly</SelectItem>
                   </Select>
                 </div>
               )}

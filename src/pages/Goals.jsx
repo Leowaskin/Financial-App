@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
+import { Select, SelectItem } from "@/components/ui/select";
 import { Plus, Target, Plane, Home, GraduationCap, Heart } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 
@@ -97,7 +98,16 @@ export default function Goals() {
               <div><Label htmlFor="description">Description</Label><Textarea id="description" value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} /></div>
               <div><Label htmlFor="target_amount">Target Amount</Label><Input id="target_amount" type="number" step="0.01" value={formData.target_amount} onChange={(e) => setFormData({ ...formData, target_amount: e.target.value })} required /></div>
               <div><Label htmlFor="target_date">Target Date</Label><Input id="target_date" type="date" value={formData.target_date} onChange={(e) => setFormData({ ...formData, target_date: e.target.value })} required /></div>
-              <div><Label htmlFor="icon">Icon</Label><select id="icon" value={formData.icon} onChange={(e) => setFormData({ ...formData, icon: e.target.value })} className="w-full px-3 py-2 border border-slate-300 rounded-md"><option value="general">General</option><option value="vacation">Vacation</option><option value="house">House</option><option value="education">Education</option><option value="emergency">Emergency Fund</option></select></div>
+              <div>
+                <Label htmlFor="icon">Icon</Label>
+                <Select id="icon" value={formData.icon} onChange={(e) => setFormData({ ...formData, icon: e.target.value })}>
+                  <SelectItem value="general">General</SelectItem>
+                  <SelectItem value="vacation">Vacation</SelectItem>
+                  <SelectItem value="house">House</SelectItem>
+                  <SelectItem value="education">Education</SelectItem>
+                  <SelectItem value="emergency">Emergency Fund</SelectItem>
+                </Select>
+              </div>
               <div className="flex gap-3 pt-4">
                 <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)} className="flex-1">Cancel</Button>
                 <Button type="submit" className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600">Create Goal</Button>

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectItem } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { Plus, AlertCircle } from "lucide-react";
@@ -20,7 +20,7 @@ export default function Budget() {
 
   const { data: budgets = [] } = useQuery({
     queryKey: ['budgets', currentMonth],
-    queryFn: () => apiClient.entities.Budget.list(), // Simplified for now
+    queryFn: () => apiClient.entities.Budget.list(),
   });
 
   const { data: transactions = [] } = useQuery({
@@ -94,13 +94,14 @@ export default function Budget() {
             <form onSubmit={handleSubmit} className="space-y-4 pt-4">
               <div>
                 <Label htmlFor="category">Category</Label>
-                <Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {categories.map((cat) => (
-                      <SelectItem key={cat} value={cat}>{cat.replace(/_/g, ' ')}</SelectItem>
-                    ))}
-                  </SelectContent>
+                <Select
+                  id="category"
+                  value={formData.category}
+                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                >
+                  {categories.map((cat) => (
+                    <SelectItem key={cat} value={cat}>{cat.replace(/_/g, ' ')}</SelectItem>
+                  ))}
                 </Select>
               </div>
               <div>

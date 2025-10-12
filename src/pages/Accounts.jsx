@@ -119,25 +119,19 @@ export default function Accounts() {
               <DialogTitle>{editingAccount ? 'Edit Account' : 'Add New Account'}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-              <div><Label htmlFor="name">Account Name</Label><Input id="name" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} required /></div>
               <div>
                 <Label htmlFor="type">Account Type</Label>
-                <Select value={formData.type} onValueChange={(value) => setFormData({ ...formData, type: value })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="checking">Checking</SelectItem>
-                    <SelectItem value="savings">Savings</SelectItem>
-                    <SelectItem value="credit_card">Credit Card</SelectItem>
-                    <SelectItem value="loan">Loan</SelectItem>
-                    <SelectItem value="investment">Investment</SelectItem>
-                  </SelectContent>
+                <Select
+                  id="type"
+                  value={formData.type}
+                  onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                >
+                  <SelectItem value="checking">Checking</SelectItem>
+                  <SelectItem value="savings">Savings</SelectItem>
+                  <SelectItem value="credit_card">Credit Card</SelectItem>
+                  <SelectItem value="loan">Loan</SelectItem>
+                  <SelectItem value="investment">Investment</SelectItem>
                 </Select>
-              </div>
-              <div><Label htmlFor="balance">Current Balance</Label><Input id="balance" type="number" step="0.01" value={formData.balance} onChange={(e) => setFormData({ ...formData, balance: e.target.value })} required /></div>
-              <div><Label htmlFor="institution">Bank/Institution</Label><Input id="institution" value={formData.institution} onChange={(e) => setFormData({ ...formData, institution: e.target.value })} /></div>
-              <div className="flex gap-3 pt-4">
-                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)} className="flex-1">Cancel</Button>
-                <Button type="submit" className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600">{editingAccount ? 'Update' : 'Add'} Account</Button>
               </div>
             </form>
           </DialogContent>
