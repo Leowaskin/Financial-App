@@ -1,0 +1,9 @@
+/* src/index.css */
+
+/* This file should be processed by Tailwind CSS using PostCSS or a compatible build tool. 
+   Do not import it directly as plain CSS in your project. 
+   Make sure your build configuration includes Tailwind CSS. */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

@@ -1,0 +1,44 @@
+{
+  "name": "Account",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Account name (e.g., Chase Checking)"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "checking",
+        "savings",
+        "credit_card",
+        "loan",
+        "investment"
+      ],
+      "description": "Type of account"
+    },
+    "balance": {
+      "type": "number",
+      "description": "Current balance"
+    },
+    "currency": {
+      "type": "string",
+      "default": "USD",
+      "description": "Currency code"
+    },
+    "institution": {
+      "type": "string",
+      "description": "Bank or institution name"
+    },
+    "last_updated": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last balance update"
+    }
+  },
+  "required": [
+    "name",
+    "type",
+    "balance"
+  ]
+}

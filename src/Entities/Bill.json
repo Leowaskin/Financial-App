@@ -1,0 +1,57 @@
+{
+  "name": "Bill",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Bill name"
+    },
+    "amount": {
+      "type": "number",
+      "description": "Bill amount"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Due date"
+    },
+    "recurring": {
+      "type": "boolean",
+      "default": true,
+      "description": "Is this a recurring bill"
+    },
+    "frequency": {
+      "type": "string",
+      "enum": [
+        "monthly",
+        "quarterly",
+        "yearly"
+      ],
+      "default": "monthly",
+      "description": "Payment frequency"
+    },
+    "paid": {
+      "type": "boolean",
+      "default": false,
+      "description": "Has been paid this period"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "utilities",
+        "rent_mortgage",
+        "insurance",
+        "subscriptions",
+        "loans",
+        "other"
+      ],
+      "description": "Bill category"
+    }
+  },
+  "required": [
+    "name",
+    "amount",
+    "due_date",
+    "category"
+  ]
+}

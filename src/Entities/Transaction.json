@@ -1,0 +1,38 @@
+{
+  "name": "Transaction",
+  "type": "object",
+  "properties": {
+    "account_id": {
+      "type": "string",
+      "description": "ID of the associated account"
+    },
+    "description": {
+      "type": "string",
+      "description": "Transaction description"
+    },
+    "amount": {
+      "type": "number",
+      "description": "Transaction amount (positive for income, negative for expense)"
+    },
+    "category": {
+      "type": "string",
+      "description": "Transaction category"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of the transaction"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional notes"
+    }
+  },
+  "required": [
+    "account_id",
+    "description",
+    "amount",
+    "category",
+    "date"
+  ]
+}
