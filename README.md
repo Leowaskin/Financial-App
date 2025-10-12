@@ -60,15 +60,17 @@ Utilities
 
 date-fns, clsx, tailwind-merge
 
-4. Local Setup and Installation Guide
+4. Check out the app here: https://financial-app-wheat.vercel.app/
+
+5. Local Setup and Installation Guide
 Follow these instructions to set up and run the project locally.
 
-4.1. Prerequisites
+5.1. Prerequisites
 Node.js: Version 18 or higher is recommended.
 
 npm: Included with the Node.js installation.
 
-4.2. Backend Configuration (Supabase)
+5.2. Backend Configuration (Supabase)
 Create a Supabase Project:
 
 Navigate to supabase.com, sign up for a free account, and create a new project.
@@ -85,7 +87,7 @@ Navigate to the SQL Editor in your Supabase project.
 
 Run the SQL scripts provided in the project's README.md to create the necessary tables and security policies.
 
-4.3. Frontend Configuration
+5.3. Frontend Configuration
 Clone the Repository:
 
 git clone [https://github.com/your-username/financial-app.git](https://github.com/your-username/financial-app.git)
@@ -103,6 +105,7 @@ const supabaseKey = 'YOUR_SUPABASE_ANON_KEY';
 Install Dependencies:
 
 npm install
+
 
 Run the Application:
 
