@@ -10,7 +10,7 @@ import Accounts from '@/pages/Accounts.jsx';
 import Transactions from '@/pages/Transactions.jsx';
 import Bills from '@/pages/Bills.jsx';
 import Goals from '@/pages/Goals.jsx';
-import Budgets from '@/pages/Budgets.jsx';
+import Budget from '@/pages/Budget.jsx';
 // ... import all your page components
 
 // Your main app with all its routes
