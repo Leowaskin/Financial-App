@@ -57,7 +57,7 @@ export default function App() {
                     <Route path="transactions" element={<Transactions />} />
                     <Route path="bills" element={<Bills />} />
                     <Route path="goals" element={<Goals />} />
-                    <Route path="budgets" element={<Budgets />} />
+                    <Route path="budget" element={<Budget />} />
                     {/* ... add all your other routes here ... */}
                 </Route>
             </Routes>
