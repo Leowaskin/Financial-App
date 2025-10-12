@@ -1,5 +1,3 @@
-// src/pages/Transactions.jsx
-
 import React, { useState } from "react";
 import { apiClient } from "@/api/supabaseClient.js";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -7,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectItem } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
@@ -52,11 +50,34 @@ export default function Transactions() {
     setFormData({ account_id: '', description: '', amount: '', category: 'other', date: format(new Date(), 'yyyy-MM-dd'), notes: '' });
   };
 
+  // --- NEW: Mutation to update an account's balance ---
+  const updateAccountMutation = useMutation({
+    mutationFn: ({ id, data }) => apiClient.entities.Account.update(id, data),
+    onSuccess: () => {
+      // After updating the account, invalidate the accounts query to refetch fresh data
+      queryClient.invalidateQueries({ queryKey: ['accounts'] });
+    },
+    onError: (error) => {
+      console.error("Failed to update account balance:", error);
+    }
+  });
+
   const createMutation = useMutation({
     mutationFn: (data) => apiClient.entities.Transaction.create(data),
-    onSuccess: () => {
+    onSuccess: (newTransactionData) => {
+      // --- MODIFIED: On success, trigger the account balance update ---
+      const newTransaction = newTransactionData[0]; // The created transaction is returned in an array
+      const accountToUpdate = accounts.find(acc => acc.id == newTransaction.account_id);
+
+      if (accountToUpdate) {
+        const newBalance = accountToUpdate.balance + newTransaction.amount;
+        updateAccountMutation.mutate({
+          id: accountToUpdate.id,
+          data: { balance: newBalance }
+        });
+      }
+
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['accounts'] }); // Invalidate accounts to update balances
       setIsDialogOpen(false);
       resetForm();
     },
@@ -78,7 +99,6 @@ export default function Transactions() {
             <h1 className="text-4xl font-bold text-slate-900 mb-2">Transactions</h1>
             <p className="text-slate-600">Track all your income and expenses</p>
           </div>
-          {/* CORRECTED BUTTON IMPLEMENTATION */}
           <Button
             className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700"
             onClick={() => {
@@ -91,7 +111,6 @@ export default function Transactions() {
           </Button>
         </div>
 
-        {/* DIALOG IS NOW ONLY FOR DISPLAYING THE MODAL */}
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogContent>
               <DialogHeader>
@@ -108,8 +127,8 @@ export default function Transactions() {
                   >
                     <option value="" disabled>Select account</option>
                     {accounts.map((acc) => (
-                        <SelectItem key={acc.id} value={acc.id}>{acc.name}</SelectItem>
-                      ))}
+                      <SelectItem key={acc.id} value={acc.id}>{acc.name}</SelectItem>
+                    ))}
                   </Select>
                 </div>
                 <div><Label htmlFor="description">Description</Label><Input id="description" value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} required /></div>
@@ -123,7 +142,16 @@ export default function Transactions() {
                   >
                     <SelectItem value="groceries">Groceries</SelectItem>
                     <SelectItem value="dining">Dining</SelectItem>
-                    {/* ... add all other categories here ... */}
+                    <SelectItem value="transportation">Transportation</SelectItem>
+                    <SelectItem value="entertainment">Entertainment</SelectItem>
+                    <SelectItem value="shopping">Shopping</SelectItem>
+                    <SelectItem value="utilities">Utilities</SelectItem>
+                    <SelectItem value="rent_mortgage">Rent/Mortgage</SelectItem>
+                    <SelectItem value="healthcare">Healthcare</SelectItem>
+                    <SelectItem value="insurance">Insurance</SelectItem>
+                    <SelectItem value="education">Education</SelectItem>
+                    <SelectItem value="income">Income</SelectItem>
+                    <SelectItem value="savings">Savings</SelectItem>
                     <SelectItem value="other">Other</SelectItem>
                   </Select>
                 </div>
@@ -137,7 +165,6 @@ export default function Transactions() {
             </DialogContent>
         </Dialog>
         
-        {/* The rest of the component remains the same */}
         {isLoading ? (
           <div className="space-y-4">{[1, 2, 3, 4, 5].map((i) => <div key={i} className="h-24 bg-slate-200 animate-pulse rounded-xl" />)}</div>
         ) : transactions.length === 0 ? (
@@ -151,7 +178,7 @@ export default function Transactions() {
         ) : (
           <div className="space-y-3">
             {transactions.map((transaction) => {
-              const account = accounts.find(a => a.id === transaction.account_id);
+              const account = accounts.find(a => a.id == transaction.account_id);
               const isIncome = transaction.amount > 0;
               return (
                 <Card key={transaction.id} className="border-slate-200 bg-white/80 backdrop-blur-sm hover:shadow-md transition-all duration-200">
