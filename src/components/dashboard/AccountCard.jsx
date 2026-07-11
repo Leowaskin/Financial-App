@@ -43,7 +43,7 @@ export default function AccountCard({ account }) {
             <div>
               <p className="text-xs text-slate-500 mb-1">Current Balance</p>
               <p className={`text-2xl font-bold ${isNegative ? 'text-red-600' : 'text-slate-900'}`}>
-                ${Math.abs(account.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                {account.currency || 'USD'} {Math.abs(account.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 {isNegative && <span className="text-sm ml-1">DR</span>}
               </p>
             </div>

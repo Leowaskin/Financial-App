@@ -24,91 +24,39 @@ Responsive Design: The application features a beautiful and functional interface
 3. Technology Stack
 The project leverages a modern and robust set of technologies to deliver a high-quality user experience.
 
-Category
+| Category | Technology |
+| --- | --- |
+| Frontend Framework | React (with Hooks) & Vite |
+| Data Layer | LocalStorage (Fully client-side, private & offline-capable) |
+| Styling | Tailwind CSS |
+| Routing | React Router |
+| Data Fetching & State | TanStack Query |
+| Charting Library | Recharts |
+| Icons | Lucide React |
+| Utilities | date-fns, clsx, tailwind-merge |
 
-Technology
-
-Frontend Framework
-
-React (with Hooks) & Vite
-
-Backend & Database
-
-Supabase (PostgreSQL with real-time REST API)
-
-Styling
-
-Tailwind CSS
-
-Routing
-
-React Router
-
-Data Fetching & State
-
-TanStack Query
-
-Charting Library
-
-Recharts
-
-Icons
-
-Lucide React
-
-Utilities
-
-date-fns, clsx, tailwind-merge
-
-4. Check out the app here: https://financial-app-wheat.vercel.app/
-
-5. Local Setup and Installation Guide
+4. Local Setup and Installation Guide
 Follow these instructions to set up and run the project locally.
 
-5.1. Prerequisites
-Node.js: Version 18 or higher is recommended.
+4.1. Prerequisites
+- **Node.js**: Version 18 or higher is recommended.
+- **npm**: Included with the Node.js installation.
 
-npm: Included with the Node.js installation.
+4.2. Run the Application
+1. **Clone the Repository:**
+   ```bash
+   git clone https://github.com/your-username/financial-app.git
+   cd financial-app
+   ```
 
-5.2. Backend Configuration (Supabase)
-Create a Supabase Project:
+2. **Install Dependencies:**
+   ```bash
+   npm install
+   ```
 
-Navigate to supabase.com, sign up for a free account, and create a new project.
+3. **Run the Development Server:**
+   ```bash
+   npm run dev
+   ```
 
-Retrieve API Credentials:
-
-In the Supabase project dashboard, go to Settings > API.
-
-Copy the Project URL and the anon public API Key.
-
-Execute SQL Scripts:
-
-Navigate to the SQL Editor in your Supabase project.
-
-Run the SQL scripts provided in the project's README.md to create the necessary tables and security policies.
-
-5.3. Frontend Configuration
-Clone the Repository:
-
-git clone [https://github.com/your-username/financial-app.git](https://github.com/your-username/financial-app.git)
-cd financial-app
-
-Configure Supabase Credentials:
-
-Open the file src/api/supabaseClient.js.
-
-Replace the placeholder values for supabaseUrl and supabaseKey with your credentials.
-
-const supabaseUrl = 'YOUR_SUPABASE_URL';
-const supabaseKey = 'YOUR_SUPABASE_ANON_KEY';
-
-Install Dependencies:
-
-npm install
-
-
-Run the Application:
-
-npm run dev
-
-The application will be accessible at http://localhost:5173.
+The application will be accessible at `http://localhost:5173`. No database setup or environment variables are needed, as all data is kept locally inside your browser's `localStorage`!

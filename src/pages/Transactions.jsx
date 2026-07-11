@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { apiClient } from "@/api/supabaseClient.js";
+import { apiClient } from "@/api/apiClient.js";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -199,7 +199,9 @@ export default function Transactions() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className={`text-2xl font-bold ${isIncome ? 'text-emerald-600' : 'text-rose-600'}`}>{isIncome ? '+' : '-'}${Math.abs(transaction.amount).toFixed(2)}</p>
+                        <p className={`text-2xl font-bold ${isIncome ? 'text-emerald-600' : 'text-rose-600'}`}>
+                          {isIncome ? '+' : '-'}{account?.currency || 'USD'} {Math.abs(transaction.amount).toFixed(2)}
+                        </p>
                         <Badge variant="outline" className={`mt-2 ${categoryColors[transaction.category]}`}>{transaction.category.replace(/_/g, ' ')}</Badge>
                       </div>
                     </div>

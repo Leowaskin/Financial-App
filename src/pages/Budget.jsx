@@ -1,7 +1,7 @@
 // src/pages/Budget.jsx
 
 import React, { useState } from "react";
-import { apiClient } from "@/api/supabaseClient.js";
+import { apiClient } from "@/api/apiClient.js";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

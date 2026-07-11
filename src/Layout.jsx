@@ -59,6 +59,11 @@ const navigationItems = [
     url: createPageUrl("Bills"),
     icon: Bell,
   },
+  {
+    title: "Payback",
+    url: createPageUrl("Payback"),
+    icon: Shield,
+  },
 ];
 
 export default function Layout({ children, currentPageName }) {

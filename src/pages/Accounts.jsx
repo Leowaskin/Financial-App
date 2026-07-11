@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { apiClient } from "@/api/supabaseClient.js";
+import { apiClient } from "@/api/apiClient.js";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -160,6 +160,22 @@ export default function Accounts() {
                   onChange={(e) => setFormData({ ...formData, institution: e.target.value })}
                   placeholder="e.g., Chase Bank"
                 />
+              </div>
+              <div>
+                <Label htmlFor="currency">Currency</Label>
+                <Select
+                  id="currency"
+                  value={formData.currency || 'USD'}
+                  onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
+                >
+                  <SelectItem value="USD">USD ($)</SelectItem>
+                  <SelectItem value="EUR">EUR (€)</SelectItem>
+                  <SelectItem value="GBP">GBP (£)</SelectItem>
+                  <SelectItem value="JPY">JPY (¥)</SelectItem>
+                  <SelectItem value="CAD">CAD ($)</SelectItem>
+                  <SelectItem value="AUD">AUD ($)</SelectItem>
+                  <SelectItem value="AED">AED (د.إ)</SelectItem>
+                </Select>
               </div>
               {/* === RE-ADDED FORM FIELDS END HERE === */}
               <div className="flex gap-3 pt-4">
