@@ -59,4 +59,10 @@ Follow these instructions to set up and run the project locally.
    npm run dev
    ```
 
-The application will be accessible at `http://localhost:5173`. No database setup or environment variables are needed, as all data is kept locally inside your browser's `localStorage`!
+The application will be accessible at `http://localhost:5173`. No database setup is needed, as all data is kept locally inside your browser's `localStorage`.
+
+### Optional: Smart Import Feature
+If you want to use the AI-powered Smart Import feature without manually entering your API key in the browser, you can create a `.env` file in the root directory and add your Gemini API key:
+```env
+VITE_GEMINI_API_KEY=your_api_key_here
+```

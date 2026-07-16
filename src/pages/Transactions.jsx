@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { apiClient } from "@/api/apiClient.js";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -9,8 +9,9 @@ import { Select, SelectItem } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Plus, TrendingUp, TrendingDown } from "lucide-react";
+import { Plus, TrendingUp, TrendingDown, Wand2, Upload, Loader2 } from "lucide-react";
 import { format } from "date-fns";
+import { extractTransactionsFromImage } from "@/lib/ai.js";
 
 const categoryColors = {
   groceries: "bg-green-100 text-green-800 border-green-200",
@@ -30,7 +31,31 @@ const categoryColors = {
 
 export default function Transactions() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isSmartImportOpen, setIsSmartImportOpen] = useState(false);
+  const [isReviewOpen, setIsReviewOpen] = useState(false);
+  
+  const [apiKey, setApiKey] = useState("");
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [extractedTransactions, setExtractedTransactions] = useState([]);
+  
   const queryClient = useQueryClient();
+  const fileInputRef = useRef(null);
+  
+  const envApiKey = import.meta.env.VITE_GEMINI_API_KEY;
+
+  useEffect(() => {
+    if (envApiKey) {
+      setApiKey(envApiKey);
+    } else {
+      const savedKey = localStorage.getItem('gemini_api_key');
+      if (savedKey) setApiKey(savedKey);
+    }
+  }, [envApiKey]);
+
+  const saveApiKey = (key) => {
+    setApiKey(key);
+    localStorage.setItem('gemini_api_key', key);
+  };
 
   const { data: accounts = [] } = useQuery({
     queryKey: ['accounts'],
@@ -50,11 +75,9 @@ export default function Transactions() {
     setFormData({ account_id: '', description: '', amount: '', category: 'other', date: format(new Date(), 'yyyy-MM-dd'), notes: '' });
   };
 
-  // --- NEW: Mutation to update an account's balance ---
   const updateAccountMutation = useMutation({
     mutationFn: ({ id, data }) => apiClient.entities.Account.update(id, data),
     onSuccess: () => {
-      // After updating the account, invalidate the accounts query to refetch fresh data
       queryClient.invalidateQueries({ queryKey: ['accounts'] });
     },
     onError: (error) => {
@@ -65,8 +88,7 @@ export default function Transactions() {
   const createMutation = useMutation({
     mutationFn: (data) => apiClient.entities.Transaction.create(data),
     onSuccess: (newTransactionData) => {
-      // --- MODIFIED: On success, trigger the account balance update ---
-      const newTransaction = newTransactionData[0]; // The created transaction is returned in an array
+      const newTransaction = newTransactionData[0];
       const accountToUpdate = accounts.find(acc => acc.id == newTransaction.account_id);
 
       if (accountToUpdate) {
@@ -91,6 +113,99 @@ export default function Transactions() {
     });
   };
 
+  // --- SMART IMPORT LOGIC ---
+  const handleFileUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!apiKey) {
+      alert("Please provide your Gemini API key first.");
+      return;
+    }
+
+    setIsAnalyzing(true);
+    
+    try {
+      const reader = new FileReader();
+      reader.onloadend = async () => {
+        const base64Data = reader.result.split(',')[1];
+        
+        try {
+          const results = await extractTransactionsFromImage(base64Data, file.type, apiKey);
+          
+          // Pre-map to accounts based on currency
+          const mappedResults = results.map((tx, index) => {
+            const matchingAccount = accounts.find(a => a.currency === tx.currency) || accounts[0];
+            return {
+              ...tx,
+              id: `temp-${index}`, // temporary ID for the review list
+              account_id: matchingAccount ? matchingAccount.id : '',
+              date: tx.date || format(new Date(), 'yyyy-MM-dd'),
+              category: tx.category || 'other'
+            };
+          });
+          
+          setExtractedTransactions(mappedResults);
+          setIsSmartImportOpen(false);
+          setIsReviewOpen(true);
+        } catch (error) {
+          alert(`Failed to analyze image: ${error.message}`);
+        } finally {
+          setIsAnalyzing(false);
+          if(fileInputRef.current) fileInputRef.current.value = '';
+        }
+      };
+      reader.readAsDataURL(file);
+    } catch (err) {
+      setIsAnalyzing(false);
+    }
+  };
+
+  const handleUpdateExtractedTx = (index, field, value) => {
+    const newTxs = [...extractedTransactions];
+    newTxs[index] = { ...newTxs[index], [field]: value };
+    setExtractedTransactions(newTxs);
+  };
+
+  const handleRemoveExtractedTx = (index) => {
+    const newTxs = [...extractedTransactions];
+    newTxs.splice(index, 1);
+    setExtractedTransactions(newTxs);
+  };
+
+  const handleConfirmImport = async () => {
+    for (const tx of extractedTransactions) {
+      if (!tx.account_id) continue; // skip invalid
+      
+      const txData = {
+        account_id: tx.account_id,
+        description: tx.description,
+        amount: parseFloat(tx.amount),
+        category: tx.category,
+        date: tx.date,
+        notes: "Imported via AI"
+      };
+      
+      // Execute sequentially to avoid race conditions on account updates in localStorage
+      await new Promise(resolve => {
+        apiClient.entities.Transaction.create(txData).then((res) => {
+          const account = accounts.find(a => a.id == tx.account_id);
+          if (account) {
+             const newBalance = account.balance + txData.amount;
+             apiClient.entities.Account.update(account.id, { balance: newBalance }).then(resolve);
+          } else {
+             resolve();
+          }
+        });
+      });
+    }
+    
+    queryClient.invalidateQueries({ queryKey: ['transactions'] });
+    queryClient.invalidateQueries({ queryKey: ['accounts'] });
+    setIsReviewOpen(false);
+    setExtractedTransactions([]);
+  };
+
   return (
     <div className="p-4 md:p-8 min-h-screen">
       <div className="max-w-5xl mx-auto">
@@ -99,20 +214,30 @@ export default function Transactions() {
             <h1 className="text-4xl font-bold text-slate-900 mb-2">Transactions</h1>
             <p className="text-slate-600">Track all your income and expenses</p>
           </div>
-          <Button
-            className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700"
-            onClick={() => {
-              resetForm();
-              setIsDialogOpen(true);
-            }}
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Add Transaction
-          </Button>
+          <div className="flex gap-3">
+            <Button
+              className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 shadow-md transition-all"
+              onClick={() => setIsSmartImportOpen(true)}
+            >
+              <Wand2 className="w-4 h-4 mr-2" />
+              Smart Import
+            </Button>
+            <Button
+              className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 shadow-md transition-all"
+              onClick={() => {
+                resetForm();
+                setIsDialogOpen(true);
+              }}
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Manual
+            </Button>
+          </div>
         </div>
 
+        {/* --- MANUAL ADD DIALOG --- */}
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogContent>
+            <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
                 <DialogTitle>Add New Transaction</DialogTitle>
               </DialogHeader>
@@ -127,7 +252,7 @@ export default function Transactions() {
                   >
                     <option value="" disabled>Select account</option>
                     {accounts.map((acc) => (
-                      <SelectItem key={acc.id} value={acc.id}>{acc.name}</SelectItem>
+                      <SelectItem key={acc.id} value={acc.id}>{acc.name} ({acc.currency})</SelectItem>
                     ))}
                   </Select>
                 </div>
@@ -140,31 +265,130 @@ export default function Transactions() {
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                   >
-                    <SelectItem value="groceries">Groceries</SelectItem>
-                    <SelectItem value="dining">Dining</SelectItem>
-                    <SelectItem value="transportation">Transportation</SelectItem>
-                    <SelectItem value="entertainment">Entertainment</SelectItem>
-                    <SelectItem value="shopping">Shopping</SelectItem>
-                    <SelectItem value="utilities">Utilities</SelectItem>
-                    <SelectItem value="rent_mortgage">Rent/Mortgage</SelectItem>
-                    <SelectItem value="healthcare">Healthcare</SelectItem>
-                    <SelectItem value="insurance">Insurance</SelectItem>
-                    <SelectItem value="education">Education</SelectItem>
-                    <SelectItem value="income">Income</SelectItem>
-                    <SelectItem value="savings">Savings</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
+                    {Object.keys(categoryColors).map(cat => (
+                      <SelectItem key={cat} value={cat}>{cat.replace(/_/g, ' ')}</SelectItem>
+                    ))}
                   </Select>
                 </div>
                 <div><Label htmlFor="date">Date</Label><Input id="date" type="date" value={formData.date} onChange={(e) => setFormData({ ...formData, date: e.target.value })} required /></div>
                 <div><Label htmlFor="notes">Notes (optional)</Label><Textarea id="notes" value={formData.notes} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} /></div>
                 <div className="flex gap-3 pt-4">
                   <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)} className="flex-1">Cancel</Button>
-                  <Button type="submit" className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600">Add Transaction</Button>
+                  <Button type="submit" className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600">Save</Button>
                 </div>
               </form>
             </DialogContent>
         </Dialog>
+
+        {/* --- SMART IMPORT DIALOG --- */}
+        <Dialog open={isSmartImportOpen} onOpenChange={setIsSmartImportOpen}>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Smart Import with AI</DialogTitle>
+              <p className="text-sm text-slate-500">Upload a screenshot of notes or receipts and the AI will extract the transactions.</p>
+            </DialogHeader>
+            <div className="space-y-6 pt-4">
+              {!envApiKey && (
+                <div>
+                  <Label htmlFor="api_key" className="flex items-center justify-between">
+                    Gemini API Key
+                    <span className="text-[10px] text-slate-400 font-normal">Stored locally</span>
+                  </Label>
+                  <Input 
+                    id="api_key" 
+                    type="password" 
+                    placeholder="AIzaSy..." 
+                    value={apiKey} 
+                    onChange={(e) => saveApiKey(e.target.value)} 
+                    className="mt-1"
+                  />
+                </div>
+              )}
+
+              <div 
+                className={`border-2 border-dashed rounded-xl p-8 text-center transition-all ${isAnalyzing ? 'border-indigo-300 bg-indigo-50' : 'border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/50 cursor-pointer'}`}
+                onClick={() => !isAnalyzing && fileInputRef.current?.click()}
+              >
+                {isAnalyzing ? (
+                  <div className="flex flex-col items-center justify-center space-y-3">
+                    <Loader2 className="w-8 h-8 text-indigo-500 animate-spin" />
+                    <p className="text-sm font-medium text-indigo-900">Analyzing Document...</p>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center space-y-3">
+                    <div className="p-3 bg-indigo-100 rounded-full text-indigo-600">
+                      <Upload className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-slate-900">Click to upload image</p>
+                      <p className="text-xs text-slate-500 mt-1">PNG, JPG up to 5MB</p>
+                    </div>
+                  </div>
+                )}
+                <input 
+                  type="file" 
+                  ref={fileInputRef} 
+                  className="hidden" 
+                  accept="image/png, image/jpeg, image/webp" 
+                  onChange={handleFileUpload}
+                  disabled={isAnalyzing}
+                />
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* --- REVIEW IMPORT DIALOG --- */}
+        <Dialog open={isReviewOpen} onOpenChange={setIsReviewOpen}>
+          <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Review Transactions</DialogTitle>
+              <p className="text-sm text-slate-500">The AI found {extractedTransactions.length} transactions. Please review and assign them to the correct accounts.</p>
+            </DialogHeader>
+            <div className="space-y-4 pt-4">
+              {extractedTransactions.length === 0 ? (
+                <p className="text-center text-slate-500 py-8">No transactions could be identified in the image.</p>
+              ) : (
+                extractedTransactions.map((tx, index) => (
+                  <div key={tx.id} className="bg-slate-50 border border-slate-200 rounded-lg p-4 flex flex-col md:flex-row gap-4 items-start md:items-center">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 flex-1 w-full">
+                      <div className="lg:col-span-2">
+                        <Label className="text-xs text-slate-500 mb-1">Description</Label>
+                        <Input value={tx.description} onChange={(e) => handleUpdateExtractedTx(index, 'description', e.target.value)} />
+                      </div>
+                      <div>
+                        <Label className="text-xs text-slate-500 mb-1">Amount</Label>
+                        <Input type="number" step="0.01" value={tx.amount} onChange={(e) => handleUpdateExtractedTx(index, 'amount', e.target.value)} />
+                      </div>
+                      <div>
+                        <Label className="text-xs text-slate-500 mb-1">Detected: {tx.currency}</Label>
+                        <Select value={tx.account_id} onChange={(e) => handleUpdateExtractedTx(index, 'account_id', e.target.value)}>
+                          <option value="" disabled>Select Account</option>
+                          {accounts.map(acc => (
+                            <SelectItem key={acc.id} value={acc.id}>{acc.name} ({acc.currency})</SelectItem>
+                          ))}
+                        </Select>
+                      </div>
+                      <div>
+                        <Label className="text-xs text-slate-500 mb-1">Date</Label>
+                        <Input type="date" value={tx.date} onChange={(e) => handleUpdateExtractedTx(index, 'date', e.target.value)} />
+                      </div>
+                    </div>
+                    <Button variant="ghost" className="text-rose-500 hover:text-rose-700 hover:bg-rose-50 px-3" onClick={() => handleRemoveExtractedTx(index)}>Remove</Button>
+                  </div>
+                ))
+              )}
+            </div>
+            <div className="flex justify-end gap-3 pt-4 border-t mt-4">
+              <Button variant="outline" onClick={() => setIsReviewOpen(false)}>Cancel</Button>
+              <Button onClick={handleConfirmImport} disabled={extractedTransactions.length === 0} className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700">
+                Confirm & Import
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
         
+        {/* --- TRANSACTIONS LIST --- */}
         {isLoading ? (
           <div className="space-y-4">{[1, 2, 3, 4, 5].map((i) => <div key={i} className="h-24 bg-slate-200 animate-pulse rounded-xl" />)}</div>
         ) : transactions.length === 0 ? (

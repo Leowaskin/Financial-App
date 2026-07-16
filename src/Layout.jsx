@@ -134,6 +134,23 @@ export default function Layout({ children, currentPageName }) {
                 </div>
               </SidebarGroupContent>
             </SidebarGroup>
+
+            <SidebarGroup className="mt-2">
+              <SidebarGroupContent className="px-3">
+                  <Button 
+                    variant="outline" 
+                    className="w-full text-rose-600 border-rose-200 hover:bg-rose-50 hover:text-rose-700 rounded-xl"
+                    onClick={() => {
+                      if (window.confirm("Are you sure you want to delete ALL data and start fresh? This cannot be undone.")) {
+                        localStorage.clear();
+                        window.location.reload();
+                      }
+                    }}
+                  >
+                    Reset All Data
+                  </Button>
+              </SidebarGroupContent>
+            </SidebarGroup>
           </SidebarContent>
 
           <SidebarFooter className="border-t border-slate-200 p-4">
