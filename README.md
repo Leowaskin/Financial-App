@@ -1,68 +1,70 @@
-<img width="1512" height="949" alt="image" src="https://github.com/user-attachments/assets/8bb56d6f-77f9-4645-bd0d-31d30fa6697c" />
+# 💸 FinanceFlow (Personal Edition)
 
-FinanceFlow - Project Documentation
-1. Project Overview
-FinanceFlow is a modern, single-page web application designed to help users manage their personal finances with ease. It provides a clean, intuitive dashboard to track accounts, transactions, budgets, goals, and bills, all powered by a real-time backend.
+A sleek, privacy-focused, offline-capable personal finance tracker designed for multi-currency asset management, automated AI transaction importing, and long-term financial goal planning.
 
-This project was built using React and Vite, with a focus on a modern, component-based architecture and a sleek, responsive user interface styled with Tailwind CSS.
+---
 
-2. Key Features
-Dashboard Overview: Provides an at-a-glance summary of the user's total balance, monthly income versus expenses, and total savings.
+## 🌟 Key Features
 
-Account Management: Implements full CRUD (Create, Read, Update, Delete) functionality for all financial accounts, including checking, savings, credit cards, and loans.
+* 🌍 **Multi-Currency Support**: Seamlessly manage accounts in multiple currencies (USD, AED, EUR, GBP, JPY, CAD, AUD) with real-time conversion rates normalized to a USD base balance.
+* 🤖 **AI Smart Import (Gemini 3.5 Flash)**: Snap a photo or screenshot of receipts, transaction logs, or daily notes. The built-in vision AI automatically extracts transaction details (date, amount, currency, category, description) and pre-selects the corresponding currency account.
+* 🤝 **Parental Payback Ledger**: Dedicated module to log, track, and manage parent investment contributions and repayment schedules over time.
+* 🎯 **Intuitive Savings Goals**: Track progress toward custom savings goals categorized by *In Progress* and *Completed*, with automated fund allocations.
+* 🔒 **100% Client-Side & Private**: All financial data is stored locally in your browser (`localStorage`). No tracking, no external database servers, complete privacy.
+* 📊 **Interactive Financial Analytics**: Rich visualizations powered by Recharts, categorized expense breakdowns, and monthly financial summaries.
+* ⚙️ **One-Click Reset**: Built-in data utility to reset application state whenever you want a fresh start.
 
-Transaction Tracking: Allows users to log all income and expenses with detailed descriptions, categories, and dates.
+---
 
-Budgeting: Enables users to set monthly spending limits for different categories and visually track their progress throughout the month.
+## 🛠️ Technology Stack
 
-Savings Goals: Facilitates the creation and management of financial goals, allowing users to track their savings progress and add funds to stay on target.
-
-Bill Management: Helps users keep track of upcoming and recurring bills to avoid missed payments. It includes features to mark bills as paid and provides status updates (upcoming, due soon, overdue).
-
-Responsive Design: The application features a beautiful and functional interface that works seamlessly on both desktop and mobile devices.
-
-3. Technology Stack
-The project leverages a modern and robust set of technologies to deliver a high-quality user experience.
-
-| Category | Technology |
+| Layer | Technology |
 | --- | --- |
-| Frontend Framework | React (with Hooks) & Vite |
-| Data Layer | LocalStorage (Fully client-side, private & offline-capable) |
-| Styling | Tailwind CSS |
-| Routing | React Router |
-| Data Fetching & State | TanStack Query |
-| Charting Library | Recharts |
-| Icons | Lucide React |
-| Utilities | date-fns, clsx, tailwind-merge |
+| **Frontend Framework** | React (Vite) |
+| **Styling** | Vanilla CSS + Tailwind CSS + Shadcn UI |
+| **State & Data Fetching** | TanStack Query (React Query) |
+| **AI Integration** | `@google/genai` (Gemini 3.5 Flash) |
+| **Data Storage** | Browser `localStorage` (Zero backend required) |
+| **Data Visualization** | Recharts |
+| **Icons & Utilities** | Lucide React, date-fns |
 
-4. Local Setup and Installation Guide
-Follow these instructions to set up and run the project locally.
+---
 
-4.1. Prerequisites
-- **Node.js**: Version 18 or higher is recommended.
-- **npm**: Included with the Node.js installation.
+## 🚀 Quick Start Guide
 
-4.2. Run the Application
-1. **Clone the Repository:**
+### Prerequisites
+* **Node.js**: v18.0.0 or higher
+* **npm**: v9.0.0 or higher
+
+### Installation & Setup
+
+1. **Clone the Repository & Checkout Branch**:
    ```bash
-   git clone https://github.com/your-username/financial-app.git
-   cd financial-app
+   git clone https://github.com/Leowaskin/Financial-App.git
+   cd Financial-App
+   git checkout personal-use
    ```
 
-2. **Install Dependencies:**
+2. **Install Dependencies**:
    ```bash
    npm install
    ```
 
-3. **Run the Development Server:**
+3. **Configure Gemini AI (Optional for Smart Import)**:
+   Create a `.env` file in the root directory and add your Google Gemini API key:
+   ```env
+   VITE_GEMINI_API_KEY=your_gemini_api_key_here
+   ```
+   *(Note: You can also enter your API key directly inside the app UI when using the Smart Import modal).*
+
+4. **Launch Development Server**:
    ```bash
    npm run dev
    ```
+   Open `http://localhost:5173` in your browser.
 
-The application will be accessible at `http://localhost:5173`. No database setup is needed, as all data is kept locally inside your browser's `localStorage`.
+---
 
-### Optional: Smart Import Feature
-If you want to use the AI-powered Smart Import feature without manually entering your API key in the browser, you can create a `.env` file in the root directory and add your Gemini API key:
-```env
-VITE_GEMINI_API_KEY=your_api_key_here
-```
+## 🧹 Resetting App Data
+
+If you wish to clear all mock/stored transactions and start fresh, click the **"Reset All Data"** button located at the bottom of the sidebar navigation menu.
