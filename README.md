@@ -1,114 +1,107 @@
-<img width="1512" height="949" alt="image" src="https://github.com/user-attachments/assets/8bb56d6f-77f9-4645-bd0d-31d30fa6697c" />
+# 💼 FinanceFlow — Multi-User Financial Management Platform
 
-FinanceFlow - Project Documentation
-1. Project Overview
-FinanceFlow is a modern, single-page web application designed to help users manage their personal finances with ease. It provides a clean, intuitive dashboard to track accounts, transactions, budgets, goals, and bills, all powered by a real-time backend.
+> **Portfolio Showcase Edition**: Full-stack personal finance application featuring secure user authentication, cloud database integration (Supabase), and interactive financial analytics.
 
-This project was built using React and Vite, with a focus on a modern, component-based architecture and a sleek, responsive user interface styled with Tailwind CSS.
+<img width="1512" height="949" alt="FinanceFlow Dashboard Screenshot" src="https://github.com/user-attachments/assets/8bb56d6f-77f9-4645-bd0d-31d30fa6697c" />
 
-2. Key Features
-Dashboard Overview: Provides an at-a-glance summary of the user's total balance, monthly income versus expenses, and total savings.
+---
 
-Account Management: Implements full CRUD (Create, Read, Update, Delete) functionality for all financial accounts, including checking, savings, credit cards, and loans.
+## 📌 Project Overview
 
-Transaction Tracking: Allows users to log all income and expenses with detailed descriptions, categories, and dates.
+**FinanceFlow** is a modern, enterprise-ready full-stack financial web application built to empower users with real-time control over their financial health. Designed with a modular architecture, the application offers an intuitive dashboard, dynamic asset management, expense categorization, customizable budgets, goal milestones, and automated bill payment tracking.
 
-Budgeting: Enables users to set monthly spending limits for different categories and visually track their progress throughout the month.
+This repository serves as a portfolio project demonstrating modern web development best practices, scalable state management, cloud backend integration, and responsive UI design.
 
-Savings Goals: Facilitates the creation and management of financial goals, allowing users to track their savings progress and add funds to stay on target.
+---
 
-Bill Management: Helps users keep track of upcoming and recurring bills to avoid missed payments. It includes features to mark bills as paid and provides status updates (upcoming, due soon, overdue).
+## ✨ Key Features & Architecture
 
-Responsive Design: The application features a beautiful and functional interface that works seamlessly on both desktop and mobile devices.
+### 🔐 1. Secure Authentication & User Isolation
+- **Authentication System**: User sign-up, login, and session persistence powered by Supabase Auth.
+- **Row-Level Security (RLS)**: Enforced database-level policies ensuring complete isolation of user financial data.
 
-3. Technology Stack
-The project leverages a modern and robust set of technologies to deliver a high-quality user experience.
+### 📊 2. Comprehensive Financial Dashboard
+- Real-time aggregation of net worth, total account balances, monthly income vs. expenses, and overall savings metrics.
+- Visual charts and analytics rendered via Recharts for quick financial insights.
 
-Category
+### 💳 3. Multi-Account CRUD Management
+- Track checking, savings, credit card, investment, and loan accounts.
+- Automatic balance adjustments upon transaction entry.
 
-Technology
+### 📝 4. Income & Expense Tracking
+- Log granular financial records with custom categories, dates, payment accounts, and notes.
+- Instant search, filter, and sorting capabilities.
 
-Frontend Framework
+### 🎯 5. Budgeting & Financial Goals
+- **Budgeting Engine**: Set monthly spending limits per category with progress status indicators.
+- **Savings Goals Tracker**: Define financial milestones, allocate savings, and track percentage completion.
 
-React (with Hooks) & Vite
+### 🔔 6. Recurring Bill Management
+- Upcoming and overdue bill notifications to ensure zero missed payments.
+- One-click bill settlement updates.
 
-Backend & Database
+---
 
-Supabase (PostgreSQL with real-time REST API)
+## 🛠️ Technology Stack
 
-Styling
+| Category | Technology | Description |
+| --- | --- | --- |
+| **Frontend Core** | React (Vite) | Component-driven architecture using modern React Hooks |
+| **Backend & Database** | Supabase (PostgreSQL) | Real-time database, Authentication & Row Level Security |
+| **State & Async Data** | TanStack Query | Efficient server state caching, optimistic updates, and invalidation |
+| **Styling & UI** | Tailwind CSS | Modern responsive utility-first layout & custom component styling |
+| **Data Visualization** | Recharts | Dynamic interactive financial charts and visual metrics |
+| **Routing** | React Router | Seamless client-side single page navigation |
+| **Icons & Utilities** | Lucide React, date-fns | Clean SVG icon library & robust date formatting |
 
-Tailwind CSS
+---
 
-Routing
+## 🚀 Getting Started & Local Development
 
-React Router
+### 1. Prerequisites
+- **Node.js**: v18.0.0 or higher
+- **npm**: v9.0.0 or higher
+- **Supabase Account**: (For database & authentication backend)
 
-Data Fetching & State
+### 2. Installation
 
-TanStack Query
+```bash
+# Clone the repository
+git clone https://github.com/Leowaskin/Financial-App.git
+cd Financial-App
 
-Charting Library
+# Switch to the portfolio branch
+git checkout portfolio-version
 
-Recharts
-
-Icons
-
-Lucide React
-
-Utilities
-
-date-fns, clsx, tailwind-merge
-
-4. Check out the app here: https://financial-app-wheat.vercel.app/
-
-5. Local Setup and Installation Guide
-Follow these instructions to set up and run the project locally.
-
-5.1. Prerequisites
-Node.js: Version 18 or higher is recommended.
-
-npm: Included with the Node.js installation.
-
-5.2. Backend Configuration (Supabase)
-Create a Supabase Project:
-
-Navigate to supabase.com, sign up for a free account, and create a new project.
-
-Retrieve API Credentials:
-
-In the Supabase project dashboard, go to Settings > API.
-
-Copy the Project URL and the anon public API Key.
-
-Execute SQL Scripts:
-
-Navigate to the SQL Editor in your Supabase project.
-
-Run the SQL scripts provided in the project's README.md to create the necessary tables and security policies.
-
-5.3. Frontend Configuration
-Clone the Repository:
-
-git clone [https://github.com/your-username/financial-app.git](https://github.com/your-username/financial-app.git)
-cd financial-app
-
-Configure Supabase Credentials:
-
-Open the file src/api/supabaseClient.js.
-
-Replace the placeholder values for supabaseUrl and supabaseKey with your credentials.
-
-const supabaseUrl = 'YOUR_SUPABASE_URL';
-const supabaseKey = 'YOUR_SUPABASE_ANON_KEY';
-
-Install Dependencies:
-
+# Install dependencies
 npm install
+```
 
+### 3. Environment Configuration
 
-Run the Application:
+Create a `.env` file in the root directory:
 
+```env
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
+
+### 4. Running the Development Server
+
+```bash
 npm run dev
+```
+Open `http://localhost:5173` to view the application in your browser.
 
-The application will be accessible at http://localhost:5173.
+---
+
+## 💻 Technical Highlights for Recruiters & Reviewers
+
+- **Optimistic UI Updates**: Built with TanStack Query to ensure instant feedback on financial entries without waiting for network roundtrips.
+- **Component Modularization**: Clean separation of UI components, entity API services, custom hooks, and route views.
+- **Scalable Design Patterns**: Client-side API abstraction layer (`apiClient.js`) enabling smooth switching between cloud endpoints and alternative persistence layers.
+
+---
+
+## 📜 License
+This project is open-source and available under the [MIT License](LICENSE).
